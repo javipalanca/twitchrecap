@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 from watcher import SRTDirectoryHandler
 
 load_dotenv()
-model = "llama4:scout" #"llama3.3:70b"
+model = "llama3.3:70b" #"llama4:scout" #"llama3.3:70b"
 
 def get_token():
     params = {
