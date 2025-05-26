@@ -16,6 +16,8 @@ app.secret_key = secrets.token_hex(16)  # Genera una clave secreta aleatoria
 USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
 PASSWORD = os.environ.get('ADMIN_PASSWORD', 'contraseña_segura')
 
+print("El password es", PASSWORD)
+
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
