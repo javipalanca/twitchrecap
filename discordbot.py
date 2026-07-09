@@ -15,8 +15,18 @@ intents.messages = True  # Permite leer mensajes
 intents.message_content = True  # Para acceder al contenido de los mensajes
 bot = commands.Bot(command_prefix='!', intents=intents)
 
-model = "llama3.3:70b"
-llm_client = Client(host=os.getenv('OLLAMA_HOST'))
+# Usar modelo de OpenAI con base_url para modelo local si hay API key, de lo contrario usar Ollama
+if os.getenv('OPENAI_API_KEY'):
+    model = os.getenv('OPENAI_MODEL', 'qwen3')
+else:
+    model = os.getenv('OLLAMA_MODEL', 'llama3.3:70b')
+
+# Inicializar cliente LLM
+# Usar OpenAI con base_url para modelo local si hay API key, de lo contrario usar Ollama
+if os.getenv('OPENAI_API_KEY'):
+    llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1'))
+else:
+    llm_client = Client(host=os.getenv('OLLAMA_HOST'))
 channels = ['drpalanca', "🤖charla-con-ia"]
 messages={"drpalanca": [], "🤖charla-con-ia": []}
 reduce = "Resume el siguiente texto a 200 caracteres: "

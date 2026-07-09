@@ -20,7 +20,12 @@ from signal_handlers import setup_signal_handlers
 from watcher import SRTDirectoryHandler
 
 load_dotenv()
-model = "llama4:scout" #"llama3.3:70b"
+
+# Usar modelo de OpenAI si hay API key, de lo contrario usar Ollama
+if os.getenv('OPENAI_API_KEY'):
+    model = "gpt-3.5-turbo"
+else:
+    model = "llama4:scout" #"llama3.3:70b"
 
 def get_token():
     params = {
@@ -38,8 +43,14 @@ class Bot(commands.Bot):
 
     def __init__(self):
         self.token = os.getenv('BOT_ACCESS_TOKEN')
-        #self.llm_client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio")
-        self.llm_client = Client(host=os.getenv('OLLAMA_HOST'))
+        # Inicializar cliente LLM
+        # Usar OpenAI con base_url para modelo local si hay API key, de lo contrario usar Ollama
+        if os.getenv('OPENAI_API_KEY'):
+            self.llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1'))
+            self.model = os.getenv('OPENAI_MODEL', 'qwen3')
+        else:
+            self.llm_client = Client(host=os.getenv('OLLAMA_HOST'))
+            self.model = os.getenv('OLLAMA_MODEL', 'llama4:scout')
         self.channels = ['drpalanca'] #, "MarshallFlashMusic".lower(), 'tato_escriche', 'disten_', "jurgen_ator", "tiavioligaming", "outatime_videogames"]
         self.messages={}
         self.reduce = "Resume el siguiente texto a 200 caracteres: "
