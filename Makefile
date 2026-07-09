@@ -11,7 +11,7 @@ build:
 # Run the container
 run:
 	@echo "Running container..."
-	docker run -d --name $(CONTAINER_NAME) -p 5555:5555 \
+	docker run -d --name $(CONTAINER_NAME) -p 28155:5555 \
 		--env-file .env \
 		$(IMAGE_NAME)
 

@@ -2,7 +2,10 @@ import os
 import time
 import re
 from watchdog.events import FileSystemEventHandler
-from twitchio import Message, Channel, Chatter
+#from twitchio import Message, Channel, Chatter
+from twitchio.message import Message
+from twitchio.channel import Channel
+from twitchio.chatter import Chatter
 
 
 def create_context(bot, content, author="DrPalanca", channel_name="drpalanca"):

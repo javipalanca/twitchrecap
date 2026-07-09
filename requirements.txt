@@ -1,4 +1,4 @@
-twitchio
+twitchio==2.10.0
 discord.py
 python-dotenv
 watchdog
