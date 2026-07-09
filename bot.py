@@ -17,7 +17,7 @@ from watchdog.observers import Observer
 from dotenv import load_dotenv
 from signal_handlers import setup_signal_handlers
 
-from watcher import SRTDirectoryHandler
+#from watcher import SRTDirectoryHandler
 
 load_dotenv()
 model = "llama3.3:70b" #"llama4:scout" #"llama3.3:70b"
@@ -38,8 +38,9 @@ class Bot(commands.Bot):
 
     def __init__(self):
         self.token = os.getenv('BOT_ACCESS_TOKEN')
+        print("BOT ACCESS TOKEN", self.token)
         #self.llm_client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio")
-        self.llm_client = Client(host=os.getenv('OLLAMA_HOST'))
+        self.llm_client = Client(host=os.getenv('OLLAMA_HOST'), verify=False)
         self.channels = ['drpalanca'] #, "MarshallFlashMusic".lower(), 'tato_escriche', 'disten_', "jurgen_ator", "tiavioligaming", "outatime_videogames"]
         self.messages={}
         self.reduce = "Resume el siguiente texto a 200 caracteres: "

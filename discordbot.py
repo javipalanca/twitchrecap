@@ -16,7 +16,7 @@ intents.message_content = True  # Para acceder al contenido de los mensajes
 bot = commands.Bot(command_prefix='!', intents=intents)
 
 model = "llama3.3:70b"
-llm_client = Client(host=os.getenv('OLLAMA_HOST'))
+llm_client = Client(host=os.getenv('OLLAMA_HOST'), verify=False)
 channels = ['drpalanca', "🤖charla-con-ia"]
 messages={"drpalanca": [], "🤖charla-con-ia": []}
 reduce = "Resume el siguiente texto a 200 caracteres: "
