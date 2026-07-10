@@ -3,7 +3,6 @@ import random
 import discord
 from discord.ext import commands
 from openai import OpenAI
-from ollama import Client
 from dotenv import load_dotenv
 from signal_handlers import setup_signal_handlers
 
@@ -16,18 +15,9 @@ intents.messages = True  # Permite leer mensajes
 intents.message_content = True  # Para acceder al contenido de los mensajes
 bot = commands.Bot(command_prefix='!', intents=intents)
 
-# Usar modelo de OpenAI con base_url para modelo local si hay API key, de lo contrario usar Ollama
-if os.getenv('OPENAI_API_KEY'):
-    model = os.getenv('OPENAI_MODEL', 'qwen3')
-else:
-    model = os.getenv('OLLAMA_MODEL', 'llama3.3:70b')
-
-# Inicializar cliente LLM
-# Usar OpenAI con base_url para modelo local si hay API key, de lo contrario usar Ollama
-if os.getenv('OPENAI_API_KEY'):
-    llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1') )
-else:
-    llm_client = Client(host=os.getenv('OLLAMA_HOST'), verify=False)
+# Configurar modelo y cliente LLM
+model = os.getenv('OPENAI_MODEL', 'qwen3')
+llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1'))
 
 channels = ['drpalanca', "🤖charla-con-ia"]
 messages={"drpalanca": [], "🤖charla-con-ia": []}
@@ -105,13 +95,12 @@ async def v(ctx):
 
 def get_llm_conversation(text, channel):
     messages[channel].append({"role": "user", "content": text})
-    #print(f"Enviando mensaje a OLLAMA: {messages}")
-    response = llm_client.chat(
+    response = llm_client.chat.completions.create(
         model=model,
         messages=messages[channel],
-        )
-    #print(f"Respuesta de OLLAMA: {response}")
-    text = response["message"]["content"]
+    )
+    text = response.choices[0].message.content
+    
     if "<|eot_id|>" in text:
         text, _ = text.split("<|eot_id|>", 1)
     if text.startswith("Verónica:") or text.startswith("Veronica:"):

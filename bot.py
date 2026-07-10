@@ -10,7 +10,6 @@ import aiohttp
 import bs4
 import random
 from openai import OpenAI
-from ollama import Client
 from twitchio.ext import commands
 from watchdog.observers import Observer
 
@@ -38,13 +37,8 @@ class Bot(commands.Bot):
     def __init__(self):
         self.token = os.getenv('BOT_ACCESS_TOKEN')
         # Inicializar cliente LLM
-        # Usar OpenAI con base_url para modelo local si hay API key, de lo contrario usar Ollama
-        if os.getenv('OPENAI_API_KEY'):
-            self.llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1'))
-            self.model = os.getenv('OPENAI_MODEL', 'qwen3')
-        else:
-            self.llm_client = Client(host=os.getenv('OLLAMA_HOST'), verify=False)
-            self.model = os.getenv('OLLAMA_MODEL', 'llama4:scout')
+        self.llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1'))
+        self.model = os.getenv('OPENAI_MODEL', 'qwen3')
         self.channels = ['drpalanca'] #, "MarshallFlashMusic".lower(), 'tato_escriche', 'disten_', "jurgen_ator", "tiavioligaming", "outatime_videogames"]
         self.messages={}
         self.reduce = "Resume el siguiente texto a 200 caracteres: "
@@ -132,14 +126,11 @@ class Bot(commands.Bot):
                 {"role": "system", "content": "Eres el bot Veronica que se dedica únicamente a resumir, sin introducir ruido adicional, los mensajes, por lo que no cambias nunca ni los tiempos verbales ni las personas."},
                 {"role": "user", "content": self.reduce + message}
                 ]
-            #response = self.llm_client.chat.completions.create(
-            response = self.llm_client.chat(
+            response = self.llm_client.chat.completions.create(
                 model=self.model,
                 messages=messages,
-                #temperature=0.4,
             )
-            #message = response.choices[0].message.content
-            message = response["message"]["content"]
+            message = response.choices[0].message.content
         
         try:
             # Dividir el mensaje en chunks de 400 caracteres sin cortar palabras a la mitad
