@@ -20,7 +20,6 @@ from signal_handlers import setup_signal_handlers
 #from watcher import SRTDirectoryHandler
 
 load_dotenv()
-model = "llama3.3:70b" #"llama4:scout" #"llama3.3:70b"
 
 def get_token():
     params = {
@@ -38,9 +37,14 @@ class Bot(commands.Bot):
 
     def __init__(self):
         self.token = os.getenv('BOT_ACCESS_TOKEN')
-        print("BOT ACCESS TOKEN", self.token)
-        #self.llm_client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio")
-        self.llm_client = Client(host=os.getenv('OLLAMA_HOST'), verify=False)
+        # Inicializar cliente LLM
+        # Usar OpenAI con base_url para modelo local si hay API key, de lo contrario usar Ollama
+        if os.getenv('OPENAI_API_KEY'):
+            self.llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1'))
+            self.model = os.getenv('OPENAI_MODEL', 'qwen3')
+        else:
+            self.llm_client = Client(host=os.getenv('OLLAMA_HOST'), verify=False)
+            self.model = os.getenv('OLLAMA_MODEL', 'llama4:scout')
         self.channels = ['drpalanca'] #, "MarshallFlashMusic".lower(), 'tato_escriche', 'disten_', "jurgen_ator", "tiavioligaming", "outatime_videogames"]
         self.messages={}
         self.reduce = "Resume el siguiente texto a 200 caracteres: "
@@ -130,7 +134,7 @@ class Bot(commands.Bot):
                 ]
             #response = self.llm_client.chat.completions.create(
             response = self.llm_client.chat(
-                model=model,
+                model=self.model,
                 messages=messages,
                 #temperature=0.4,
             )
@@ -184,7 +188,7 @@ class Bot(commands.Bot):
         #response = self.llm_client.chat.completions.create(
         response = self.llm_client.chat(
             #model="Qwen/Qwen2-7B-Instruct-GGUF",
-            model=model,
+            model=self.model,
             messages=messages if messages is not None else self.messages[channel],
             #temperature=0.7,
             )
