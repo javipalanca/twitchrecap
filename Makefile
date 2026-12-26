@@ -11,9 +11,22 @@ build:
 # Run the container
 run:
 	@echo "Running container..."
-	docker run -d --name $(CONTAINER_NAME) -p 28155:5555 \
+	@mkdir -p data
+	docker run -d --name $(CONTAINER_NAME) --restart unless-stopped -p 28155:5555 \
 		--env-file .env \
+		-v $(CURDIR)/data:/app/data \
 		$(IMAGE_NAME)
+
+# Obtener tokens nuevos de Twitch (login con la cuenta del bot).
+# Desde tu ordenador: ssh -L 3000:localhost:3000 docker, y luego make twitch-login
+twitch-login: build
+	@mkdir -p data
+	docker run --rm -it --env-file .env -v $(CURDIR)/data:/app/data \
+		-p 127.0.0.1:3000:3000 $(IMAGE_NAME) python twitch_auth.py login
+
+# Comprobar si el token de Twitch guardado es válido
+twitch-status:
+	docker run --rm --env-file .env -v $(CURDIR)/data:/app/data $(IMAGE_NAME) python twitch_auth.py status
 
 # Stop and remove the container
 stop:
@@ -58,6 +71,8 @@ help:
 	@echo "  make up        - Build and run the container"
 	@echo "  make clean     - Clean everything"
 	@echo "  make status    - Show container status"
+	@echo "  make twitch-login  - Obtener tokens nuevos de Twitch"
+	@echo "  make twitch-status - Comprobar el token de Twitch"
 	@echo "  make help      - Show this help message"
 
-.PHONY: build run stop restart logs shell up clean status help
+.PHONY: build run stop restart logs shell up clean status help twitch-login twitch-status

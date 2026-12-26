@@ -16,7 +16,7 @@ intents.message_content = True  # Para acceder al contenido de los mensajes
 bot = commands.Bot(command_prefix='!', intents=intents)
 
 # Configurar modelo y cliente LLM
-model = os.getenv('OPENAI_MODEL', 'qwen3')
+model = os.getenv('OPENAI_MODEL', 'qwen4')
 llm_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'), base_url=os.getenv('OPENAI_BASE_URL', 'http://localhost:8000/v1'))
 
 channels = ['drpalanca', "🤖charla-con-ia"]

@@ -10,3 +10,7 @@ twitch_audio.wav
 twitch_audio.ts
 twitch_audio copia.wav
 twitch_audio copia.ts
+data/
+.bak-tokens/
+__pycache__/
+.bak-mejoras/
